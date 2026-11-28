@@ -1,0 +1,9 @@
+win95-recomp
+
+Sibling of the Windows 98 SE recomp (https://github.com/sp00nznet/win98): the
+same architecture, and src/apphost.c started as its accessory host.
+tools/hiddenrun.py is the hidden-desktop runner shared by the sp00nznet recomps
+(first in https://github.com/sp00nznet/johnny-recomp). All run on pcrecomp
+(https://github.com/sp00nznet/pcrecomp). All MIT, by the same author.
+
+Windows 95 is (c) Microsoft Corporation. No part of it is included.

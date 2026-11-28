@@ -1,11 +1,19 @@
-# win95-recomp
+# Windows 95 — Static Recompilation
 
 Windows 95's own userland, statically recompiled with
 [pcrecomp](https://github.com/sp00nznet/pcrecomp) and run on a modern Windows
-host, with no emulator. Sibling of win98-recomp, one version earlier: the same
-architecture (lifted kernel32 on pcrecomp's VxD answers, then KRNL386/USER/GDI
-in Win16 identity mode), with Windows 95's differences behind a build check in
-pcrecomp.
+host, with no emulator. Sibling of [win98](https://github.com/sp00nznet/win98),
+one version earlier: the same architecture (lifted kernel32 on pcrecomp's VxD
+answers, then KRNL386/USER/GDI in Win16 identity mode), with Windows 95's
+differences behind a build check in pcrecomp. No original instruction ever runs.
+
+Built on the [pcrecomp](https://github.com/sp00nznet/pcrecomp) toolchain, on
+its `main` branch, and following its house style.
+[win98](https://github.com/sp00nznet/win98),
+[winnt4](https://github.com/sp00nznet/winnt4),
+[win2000](https://github.com/sp00nznet/win2000) and
+[winxp](https://github.com/sp00nznet/winxp) do the same for their versions of
+Windows.
 
 **This repository contains no Windows code or data.** Everything from your
 copy (extracted CAB files, catalogs, lifted C) goes into the gitignored
@@ -13,40 +21,25 @@ copy (extracted CAB files, catalogs, lifted C) goes into the gitignored
 
 ![Windows 95 running as a recompiled program](docs/img/hero.gif)
 
-| | |
-|---|---|
-| ![Start menu](docs/img/startmenu.png) | ![Start > Programs > Accessories > Notepad](docs/img/notepad_start.png) |
-| Explorer's Start menu | Start > Programs > Accessories > Notepad |
-| ![Start > Run > Calculator](docs/img/run_calc.png) | ![My Computer > C:](docs/img/mycomputer_c.png) |
-| Start > Run > Calculator | My Computer > C: (the sandbox root) |
-| ![Solitaire](docs/img/solitaire.png) | ![Moving a window](docs/img/window_moved.png) |
-| Solitaire (Win16) from the Start menu | Windows move, minimize and close |
-
-Screenshots show the guest's own screen, drawn by Win95's USER/GDI through
-pcrecomp's display driver stand-in.
-
-## Status
-
-**Milestone 2 done.** Win95 OSR2 boots its own Explorer desktop here, with no emulator and no
-original code executed: the Start menu and its shortcuts, Run, Notepad, Calculator, Solitaire and
-Minesweeper work, My Computer opens C: (work/root), and windows move, minimize, restore and close.
-Ten gates (`tools/check_{m1,calc,explorer,run,startprog,sol,mycomp,notepad,winmine,close}.sh`)
-pass. Safety model as win98-recomp: guest memory never executable, registry boxed, files in
-work/root, no host shell, muted. Known gaps and how to debug are at the end of docs/survey.md.
-
-| Stage | What | State |
-|---|---|---|
-| 1 | Survey: Win95 vs Win98 SE kernel32, boot, VxD services (`docs/survey.md`) | done |
-| 2 | milestone 1: a console program on Win95's own kernel32 | **done**: `xcopy32 /?` prints exactly its string resources, `/S /I` copies a tree byte-identically, `/P` honours y/n (`tools/check_m1.sh`) |
-| 3 | milestone 2: KRNL386/USER/GDI boot, calc, Explorer | **done**: calc (12+3=15), Explorer as the shell with Start, Run and Programs shortcuts, My Computer by double-click, Notepad, Solitaire, Minesweeper, window close/move/minimize |
-
-Tested with Windows 95 OSR2 (4.00.1111), English.
-
 ## Getting Started
 
 You need **your own copy of Windows 95 OSR2**: its CD image, an `.iso`.
 Nothing from Windows is in this repository or downloaded for you; everything
 is extracted and built on your machine from your CD.
+
+### The installer
+
+1. Download `Windows95-Recomp-Installer-windows-x64.exe` from the
+   **[latest release](https://github.com/sp00nznet/win95/releases)**.
+2. Open it and point it at the folder holding your CD image
+   (**Choose folder…**).
+3. Press **Build**, and when it's done, **Play**.
+
+Python, 7-Zip and the Visual Studio Build Tools (about 3 GB) are installed if
+they are missing; Windows asks for permission once. The installer isn't signed
+yet, so SmartScreen asks first (**More info**, then **Run anyway**).
+
+### The setup scripts
 
 1. Download this repository (the green **Code** button, then **Download ZIP**)
    and unzip it, or `git clone` it, somewhere with 2 GB free (no `&` in the path).
@@ -66,7 +59,7 @@ compile) and leaves about 1.3 GB: work\ 280 MB, src\gen 66 MB, build\ 930 MB.
 A rerun skips every finished step in seconds (`-Force` redoes them). Everything it
 does goes to `setup.log`.
 
-## Building by hand
+### Building by hand
 
 Visual Studio 2022 (x86 tools), CMake, Ninja, Python 3 with `capstone` and
 `pefile`, 7-Zip, and pcrecomp at `../pcrecomp` (or `PCRECOMP`; its main branch has the
@@ -109,6 +102,45 @@ Tools for the port: `tools/k32map.py` finds Win95's counterpart of a Win98 SE
 kernel32 address, `tools/k32svc.py` pairs the two kernel32s' VxD service ids
 (`--why ID` shows who calls one).
 
+## Status
+
+**v0.1.0, alpha. Milestone 2 done.** Win95 OSR2 boots its own Explorer desktop here, with no emulator and no
+original code executed: the Start menu and its shortcuts, Run, Notepad, Calculator, Solitaire and
+Minesweeper work, My Computer opens C: (work/root), and windows move, minimize, restore and close.
+Ten gates (`tools/check_{m1,calc,explorer,run,startprog,sol,mycomp,notepad,winmine,close}.sh`)
+pass. Safety model as win98-recomp: guest memory never executable, registry boxed, files in
+work/root, no host shell, muted. Known gaps and how to debug are at the end of docs/survey.md.
+
+| Stage | What | State |
+|---|---|---|
+| 1 | Survey: Win95 vs Win98 SE kernel32, boot, VxD services (`docs/survey.md`) | done |
+| 2 | milestone 1: a console program on Win95's own kernel32 | **done**: `xcopy32 /?` prints exactly its string resources, `/S /I` copies a tree byte-identically, `/P` honors y/n (`tools/check_m1.sh`) |
+| 3 | milestone 2: KRNL386/USER/GDI boot, calc, Explorer | **done**: calc (12+3=15), Explorer as the shell with Start, Run and Programs shortcuts, My Computer by double-click, Notepad, Solitaire, Minesweeper, window close/move/minimize |
+
+Tested with Windows 95 OSR2 (4.00.1111), English. [ROADMAP.md](ROADMAP.md) says
+what comes next.
+
+## Screenshots
+
+Each shot is the guest's own screen, drawn by Win95's USER/GDI through
+pcrecomp's display driver stand-in.
+
+| | |
+|---|---|
+| ![Start menu](docs/img/startmenu.png) | ![Start > Programs > Accessories > Notepad](docs/img/notepad_start.png) |
+| Explorer's Start menu | Start > Programs > Accessories > Notepad |
+| ![Start > Run > Calculator](docs/img/run_calc.png) | ![My Computer > C:](docs/img/mycomputer_c.png) |
+| Start > Run > Calculator | My Computer > C: (the sandbox root) |
+| ![Solitaire](docs/img/solitaire.png) | ![Moving a window](docs/img/window_moved.png) |
+| Solitaire (Win16) from the Start menu | Windows move, minimize and close |
+
+## Documentation
+
+- [docs/survey.md](docs/survey.md): the survey of Win95 against Win98 SE (kernel32, the boot, the VxD services), then every milestone's wall and its fix, and where milestone 2 stands
+- [ROADMAP.md](ROADMAP.md), [CHANGELOG.md](CHANGELOG.md), [CONTRIBUTING.md](CONTRIBUTING.md), [NOTICE](NOTICE)
+
 ## License
 
-MIT (LICENSE). Windows 95 is Microsoft's; bring your own copy.
+MIT for this repository's own code ([LICENSE](LICENSE)). Windows 95 is ©
+Microsoft; none of its files, and nothing generated from them, is in this
+repository.
